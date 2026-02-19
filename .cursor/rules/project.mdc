@@ -1,0 +1,46 @@
+---
+alwaysApply: true
+---
+
+### Project
+
+This is a showcase website to give visibility to a hair salon.
+
+## Project goals
+
+The main goal is to allow the hairdresser to share this website in order to give every informations the customers need, and also show his work and experiences.
+
+Also, by having a good SEO, the website must be found quickly when customers make a research on Google.
+
+## Technologies
+
+You will use Next JS for SEA
+You will use Sanity for allowing hairdreesser to customize the website himself.
+
+# Architecture
+
+- /frontend -> the code base
+- /cms -> Sanity
+
+## Style and content
+
+The theme color dark pink as primary color, and white as secondary color.
+
+The website is composed of 3 pages.
+
+# Home page
+
+The home page is the first page when customer come first.
+On this page we need to find the following informations : - Phone number - Address - Schedule - TVA
+The page must also show some hairstyles created
+If you find that some relevant informations can also be displayed on this page, feel free to include them.
+
+# Showcase page
+
+This is a page when some work are presented, I don't really know how to call this page, feel free to name it.
+The page has several picture of hairstyles with maybe some informations.
+Feel free to complete the page.
+
+# Product page
+
+Simple page where all products for sale are displayed
