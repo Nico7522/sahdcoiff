@@ -1,0 +1,14 @@
+/frontend/node_modules
+/cms/node_modules
+/frontend/.next
+/cms/.next
+/frontend/build
+/cms/build
+/frontend/dist
+/cms/dist
+/frontend/out
+/cms/out
+/frontend/coverage
+/cms/coverage
+/frontend/logs
+/cms/logs
