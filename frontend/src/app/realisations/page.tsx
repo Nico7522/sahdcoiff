@@ -4,10 +4,20 @@ import { HAIRSTYLES_QUERY, CATEGORIES_QUERY } from "@/sanity/lib/queries";
 import HairstyleCard from "@/components/HairstyleCard";
 import CategoryFilter from "./CategoryFilter";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "Réalisations",
   description:
     "Découvrez les réalisations du salon SahDCoiff : coupes, colorations, coiffures de mariage et bien plus encore.",
+  openGraph: {
+    title: "Nos réalisations | SahDCoiff",
+    description:
+      "Galerie de coupes, colorations et coiffures réalisées par notre salon SahDCoiff.",
+  },
+  alternates: {
+    canonical: "/realisations",
+  },
 };
 
 export default async function RealisationsPage({

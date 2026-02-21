@@ -8,14 +8,55 @@ import {
 } from "@/sanity/lib/queries";
 import HairstyleCard from "@/components/HairstyleCard";
 
+export const revalidate = 3600;
+
+function buildLocalBusinessJsonLd(settings: {
+  salonName?: string;
+  description?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  schedule?: { day: string; hours: string }[];
+  instagram?: string;
+  facebook?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "HairSalon",
+    name: settings.salonName ?? "SahDCoiff",
+    description:
+      settings.description ??
+      "Salon de coiffure expert en coupes, colorations et coiffures tendances.",
+    url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://sahdcoiff.com",
+    telephone: settings.phone,
+    email: settings.email,
+    address: settings.address
+      ? {
+          "@type": "PostalAddress",
+          streetAddress: settings.address,
+        }
+      : undefined,
+    sameAs: [settings.instagram, settings.facebook].filter(Boolean),
+  };
+}
+
 export default async function HomePage() {
   const [settings, hairstyles] = await Promise.all([
     client.fetch(SITE_SETTINGS_QUERY),
     client.fetch(HAIRSTYLES_PREVIEW_QUERY),
   ]);
 
+  const jsonLd = settings ? buildLocalBusinessJsonLd(settings) : null;
+
   return (
     <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
+
       {/* Hero */}
       <section className="relative flex min-h-[70vh] items-center justify-center overflow-hidden bg-primary-dark">
         {settings?.heroImage?.asset ? (
@@ -40,7 +81,7 @@ export default async function HomePage() {
           </p>
           <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
             <a
-              href={`tel:${settings?.phone ?? "+33612345678"}`}
+              href="#telephone"
               className="rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-primary transition-colors hover:bg-primary-light"
             >
               Prendre rendez-vous
@@ -100,7 +141,7 @@ export default async function HomePage() {
             </div>
 
             {/* Téléphone */}
-            <div className="rounded-2xl bg-white p-8 text-center shadow-sm">
+            <div id="telephone" className="scroll-mt-24 rounded-2xl bg-white p-8 text-center shadow-sm">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
                 <svg
                   className="h-6 w-6 text-primary"

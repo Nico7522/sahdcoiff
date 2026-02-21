@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { client } from "@/sanity/lib/client";
+import { urlFor } from "@/sanity/lib/image";
 import {
   PRODUCTS_QUERY,
   PRODUCT_CATEGORIES_QUERY,
@@ -7,11 +8,71 @@ import {
 import ProductCard from "@/components/ProductCard";
 import ProductCategoryFilter from "./ProductCategoryFilter";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "Produits",
   description:
-    "Retrouvez notre sélection de produits capillaires professionnels : shampoings, soins, styling et plus.",
+    "Retrouvez notre sélection de produits capillaires professionnels chez SahDCoiff : shampoings, soins, colorations, styling et plus encore.",
+  openGraph: {
+    title: "Nos produits | SahDCoiff",
+    description:
+      "Produits capillaires professionnels sélectionnés par votre salon SahDCoiff.",
+  },
+  alternates: {
+    canonical: "/produits",
+  },
 };
+
+interface Product {
+  _id: string;
+  name: string;
+  slug?: string;
+  image?: {
+    asset?: {
+      _id: string;
+      url: string;
+      metadata?: { lqip?: string };
+    };
+    alt?: string;
+  };
+  description?: string;
+  price: number;
+  brand?: string;
+  productCategory?: { _id: string; title: string };
+}
+
+function buildProductListJsonLd(products: Product[]) {
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://sahdcoiff.com";
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Produits capillaires SahDCoiff",
+    url: `${siteUrl}/produits`,
+    numberOfItems: products.length,
+    itemListElement: products.map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "Product",
+        name: p.name,
+        description: p.description,
+        brand: p.brand ? { "@type": "Brand", name: p.brand } : undefined,
+        image: p.image?.asset
+          ? urlFor(p.image).width(500).height(500).url()
+          : undefined,
+        offers: {
+          "@type": "Offer",
+          price: p.price,
+          priceCurrency: "EUR",
+          availability: "https://schema.org/InStock",
+        },
+      },
+    })),
+  };
+}
 
 export default async function ProduitsPage({
   searchParams,
@@ -28,13 +89,21 @@ export default async function ProduitsPage({
   const filtered =
     categorie && products
       ? products.filter(
-          (p: { productCategory?: { title: string } }) =>
-            p.productCategory?.title === categorie,
+          (p: Product) => p.productCategory?.title === categorie,
         )
       : products;
 
+  const jsonLd = products ? buildProductListJsonLd(products) : null;
+
   return (
     <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
+
       {/* Header */}
       <section className="bg-primary-dark py-20">
         <div className="mx-auto max-w-7xl px-6 text-center">
@@ -60,23 +129,7 @@ export default async function ProduitsPage({
 
           {filtered && filtered.length > 0 ? (
             <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {filtered.map(
-                (p: {
-                  _id: string;
-                  name: string;
-                  image?: {
-                    asset?: {
-                      _id: string;
-                      url: string;
-                      metadata?: { lqip?: string };
-                    };
-                    alt?: string;
-                  };
-                  description?: string;
-                  price: number;
-                  brand?: string;
-                  productCategory?: { title: string };
-                }) => (
+              {filtered.map((p: Product) => (
                   <ProductCard
                     key={p._id}
                     name={p.name}
